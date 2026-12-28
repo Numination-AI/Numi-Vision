@@ -11,6 +11,7 @@ MAX_TRAIN_STEPS="$(printenv MAX_TRAIN_STEPS || true)"
 RESOLUTION="$(printenv RESOLUTION || true)"
 LEARNING_RATE="$(printenv LEARNING_RATE || true)"
 RANK="$(printenv RANK || true)"
+MIXED_PRECISION="$(printenv MIXED_PRECISION || true)"
 if [[ -z "$MODEL_ID" ]]; then MODEL_ID="black-forest-labs/FLUX.2-klein-base-4B"; fi
 if [[ -z "$OUTPUT_DIR" ]]; then OUTPUT_DIR="$ROOT_DIR/artifacts/numi-vision-photo-lora"; fi
 if [[ -z "$DIFFUSERS_DIR" ]]; then DIFFUSERS_DIR="$HOME/.cache/numi-vision/diffusers"; fi
@@ -20,6 +21,8 @@ if [[ -z "$MAX_TRAIN_STEPS" ]]; then MAX_TRAIN_STEPS="1500"; fi
 if [[ -z "$RESOLUTION" ]]; then RESOLUTION="1024"; fi
 if [[ -z "$LEARNING_RATE" ]]; then LEARNING_RATE="5e-5"; fi
 if [[ -z "$RANK" ]]; then RANK="16"; fi
+if [[ -z "$MIXED_PRECISION" ]]; then MIXED_PRECISION="bf16"; fi
+if [[ "$MIXED_PRECISION" != "bf16" && "$MIXED_PRECISION" != "fp16" ]]; then echo "MIXED_PRECISION must be bf16 or fp16" >&2; exit 1; fi
 if [[ -z "$DATASET_ID" ]]; then
   echo "Set DATASET_ID to the private Hugging Face dataset created by prepare_dataset.py" >&2
   exit 1
@@ -51,7 +54,7 @@ accelerate launch "$TRAINER" \
   --gradient_accumulation_steps=4 \
   --gradient_checkpointing \
   --cache_latents \
-  --mixed_precision=bf16 \
+  --mixed_precision="$MIXED_PRECISION" \
   --optimizer=AdamW \
   --learning_rate="$LEARNING_RATE" \
   --lr_scheduler=constant_with_warmup \
