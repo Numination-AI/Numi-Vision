@@ -1,55 +1,35 @@
 # Numi-Vision
 
-Numination local vision model, implemented in Rust.
+Numi-Vision is the image component in the Numination model family. It contains two independent services:
 
-Numi-Vision is the third model component in the Numination model family. It is a local-first image and text-image understanding runtime built around Candle's SigLIP implementation.
+- **Rust image understanding:** local image inspection and SigLIP image/text similarity through Candle.
+- **Python image generation:** a FastAPI GPU service using the open-weight \`black-forest-labs/FLUX.2-klein-base-4B\` foundation checkpoint through Diffusers.
 
-## Current scope
+The Python service generates images from text prompts. The Numination backend calls it, retrieves the generated PNG, stores it in application storage and returns an app-facing URL. Client applications never receive the Vision service secret or call the GPU host directly.
 
-- Local image decoding and bounded preprocessing.
-- Local SigLIP checkpoint loading from Safetensors.
-- Text-image similarity for caller-provided labels.
-- CPU inference by default; no hosted inference fallback.
-- Axum API for health, model metadata, image inspection, and classification.
-- Explicit errors when semantic weights are not installed.
+## Repository areas
 
-This initial release does **not** claim OCR, object detection, image captioning, document understanding, video, or real-time camera support.
+- \`src/\`: existing Rust image-understanding runtime and Axum API.
+- \`python/\`: Python text-to-image API, model runtime, tests and dataset validation tools.
+- \`docs/\`: architecture and service-boundary documentation.
+- \`assets/models/\`: documentation for local Rust vision checkpoints. Large model weights are not committed.
 
-## Build
+## Rust image-understanding API
 
-```bash
+~~~bash
 cargo check --workspace --all-targets --all-features
 cargo test --workspace --all-targets --all-features
-```
-
-## Run the API
-
-Without weights, the API starts for health and pixel inspection. Semantic classification returns `503 model_not_loaded`.
-
-```bash
 cargo run --release
-```
+~~~
 
-With a compatible local SigLIP checkpoint directory:
+Default address: \`127.0.0.1:9767\`. Semantic classification requires a compatible local SigLIP checkpoint and the \`candle-engine\` feature.
 
-```bash
-NUMI_VISION_MODEL_DIR=./assets/models/siglip \
-  cargo run --release --features candle-engine
-```
+## Python image-generation API
 
-The checkpoint directory must contain `config.json`, `tokenizer.json`, and `model.safetensors` or `model.safetensors.index.json` plus its referenced shards.
+See [python/README.md](python/README.md) for GPU setup, environment variables, request examples and deployment requirements. Default address: \`127.0.0.1:9780\`.
 
-Default address: `127.0.0.1:9767`.
+The first generation request downloads the configured FLUX.2 [klein] Base checkpoint into the Hugging Face cache if it is not already present. No model weights or generated images are stored in Git.
 
-## Endpoints
+## Training status
 
-- `GET /health`
-- `GET /v1/models`
-- `POST /v1/vision/inspect`
-- `POST /v1/vision/classify`
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [assets/models/README.md](assets/models/README.md).
-
-## Runtime policy
-
-Numi-Vision never downloads model weights or sends image data to a hosted inference provider. Checkpoints must be supplied locally by the operator.
+The inference service uses the upstream FLUX.2 [klein] 4B Base checkpoint. Numi-Vision does not yet contain a trained Numi adapter. The initial training-data format and validator are documented in \`python/training/README.md\`; a LoRA training run must be implemented, evaluated and published separately before claiming custom model training.
