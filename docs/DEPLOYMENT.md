@@ -2,7 +2,7 @@
 
 ## Install
 
-Install the CUDA-enabled PyTorch build that matches the host's NVIDIA driver using https://pytorch.org/get-started/locally/. Then install Numi-Vision:
+First install the CUDA-enabled PyTorch build that matches the host's NVIDIA driver using https://pytorch.org/get-started/locally/. PyTorch is intentionally not pinned by this package so its CUDA build is not silently replaced. Then install Numi-Vision:
 
 ~~~bash
 python -m venv .venv
