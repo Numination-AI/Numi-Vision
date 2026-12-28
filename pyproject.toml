@@ -41,7 +41,7 @@ numi-vision = "numi_vision.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["numi_vision*"]
+include = ["numi_vision*", "training*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
