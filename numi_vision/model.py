@@ -40,7 +40,7 @@ class NumiImageGenerator:
             except ImportError as exc:
                 raise ModelRuntimeError(
                     "PyTorch/Diffusers dependencies are missing. Install the GPU extra with "
-                    "pip install -e .[gpu] after installing the matching CUDA build of PyTorch."
+                    "pip install -e ".[gpu]" after installing the matching CUDA build of PyTorch."
                 ) from exc
 
             if not torch.cuda.is_available():
