@@ -95,7 +95,7 @@ python -m training.upload_dataset \
   --repo-id TU_USUARIO/numi-vision-photographic
 ```
 
-El segundo comando requiere un directorio de salida vacío y sube las imágenes a Hugging Face con visibilidad privada.
+El comando de subida reutiliza el directorio ya preparado y publica el dataset en Hugging Face con visibilidad privada.
 
 ## Entrenar
 
