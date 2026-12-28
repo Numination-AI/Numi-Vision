@@ -1,4 +1,5 @@
 import os
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,7 +19,7 @@ class Settings:
     cpu_offload: bool = True
 
     @classmethod
-    def from_env(cls) -> Settings:
+    def from_env(cls) -> "Settings":
         cache = os.getenv("NUMI_VISION_CACHE_DIR")
         api_key = os.getenv("NUMI_VISION_API_KEY")
         public_url = os.getenv("NUMI_VISION_PUBLIC_BASE_URL")
