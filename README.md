@@ -14,6 +14,10 @@ The Python service generates images from text prompts. The Numination backend ca
 - \`docs/\`: architecture and service-boundary documentation.
 - \`assets/models/\`: documentation for local Rust vision checkpoints. Large model weights are not committed.
 
+## Google Colab
+
+Open the [Numi-Vision Colab notebook](https://colab.research.google.com/github/Numination-AI/Numi-Vision/blob/main/notebooks/Numi_Vision_Colab.ipynb) for PyTorch image generation and optional LoRA fine-tuning.
+
 ## Rust image-understanding API
 
 ~~~bash

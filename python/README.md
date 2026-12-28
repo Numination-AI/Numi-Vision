@@ -1,5 +1,7 @@
 # Numi-Vision Python generation service
 
+For a ready-to-run Google Colab with PyTorch generation and optional LoRA training, open [Numi_Vision_Colab.ipynb](https://colab.research.google.com/github/Numination-AI/Numi-Vision/blob/main/notebooks/Numi_Vision_Colab.ipynb).
+
 This service turns text prompts into images using \`black-forest-labs/FLUX.2-klein-base-4B\`. It is a separate GPU service; the existing Rust service remains responsible for local image inspection and SigLIP image/text similarity.
 
 ## Hardware
