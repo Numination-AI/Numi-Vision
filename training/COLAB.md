@@ -101,7 +101,7 @@ Si falla, corrige el archivo indicado por el validador. No subas el dataset hast
 Cambia el identificador por uno de tu propiedad. Se crea como dataset privado.
 
 ```python
-DATASET_ID = "TU_USUARIO/numi-vision-photographic"
+import os\nos.environ["DATASET_ID"] = "TU_USUARIO/numi-vision-photographic"
 ```
 
 ```bash
