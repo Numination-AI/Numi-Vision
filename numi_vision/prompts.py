@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 
 _PHOTOGRAPHIC_RENDERING = (
     "Photorealistic photograph, authentic real-world materials and textures, "
