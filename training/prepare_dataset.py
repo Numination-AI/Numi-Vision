@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate a licensed photo dataset and publish it as a private HF imagefolder dataset."""
 from __future__ import annotations
 import argparse, csv, hashlib, json, shutil

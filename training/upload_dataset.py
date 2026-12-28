@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Upload an already-reviewed local ImageFolder dataset to a private HF dataset repo."""
 from __future__ import annotations
 import argparse

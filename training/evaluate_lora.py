@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate matched base-vs-LoRA comparisons for a trained Numi-Vision adapter."""
 from __future__ import annotations
 import argparse, json
