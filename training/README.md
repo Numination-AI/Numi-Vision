@@ -136,9 +136,9 @@ Publica el adaptador en un repositorio de modelo separado y versionado, no dentr
 
 La API carga primero el modelo base y luego el adaptador LoRA aprobado. El backend elige la versión estable; los clientes no descargan pesos directamente. Mantén entrenamiento separado de inferencia.
 
-## Colab sin notebook
+## Google Colab
 
-No se añade ningún `.ipynb`. En Colab con GPU, clona el repositorio, instala PyTorch CUDA compatible, ejecuta los comandos de las secciones anteriores en celdas y guarda `OUTPUT_DIR` en almacenamiento persistente para no perder checkpoints.
+Guía completa de celdas para copiar y pegar, sin añadir ningún `.ipynb`: [training/COLAB.md](COLAB.md). El script permite seleccionar `MIXED_PRECISION=bf16` o `fp16` según la GPU.
 
 ## Referencias
 
