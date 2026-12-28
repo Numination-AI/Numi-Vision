@@ -3,11 +3,10 @@ requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "numi-vision-generation"
-version = "0.1.0"
-description = "Numi-Vision text-to-image generation service"
+name = "numi-vision"
+version = "0.2.0"
+description = "Numination photorealistic text-to-image model runtime"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn[standard]>=0.30,<1",
@@ -18,16 +17,21 @@ dependencies = [
 [project.optional-dependencies]
 gpu = [
   "torch>=2.6",
-  "accelerate>=1.2",
+  "torchvision>=0.21",
   "transformers>=4.48",
+  "accelerate>=1.2",
   "safetensors>=0.5",
-  "huggingface-hub>=0.27",
+  "sentencepiece>=0.2",
   "diffusers @ git+https://github.com/huggingface/diffusers.git",
 ]
 dev = [
   "pytest>=8.3,<10",
   "httpx>=0.27,<1",
+  "ruff>=0.9,<1",
 ]
+
+[project.scripts]
+numi-vision = "numi_vision.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -36,3 +40,7 @@ include = ["numi_vision*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

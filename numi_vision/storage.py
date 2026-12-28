@@ -17,9 +17,11 @@ class ImageStorage:
 
     def save(self, image: Image.Image) -> tuple[str, Path]:
         image_id = uuid.uuid4().hex
-        path = self.output_dir / f"{image_id}.png"
-        image.convert("RGB").save(path, format="PNG", optimize=True)
-        return image_id, path
+        destination = self.output_dir / f"{image_id}.png"
+        temporary = self.output_dir / f".{image_id}.tmp.png"
+        image.convert("RGB").save(temporary, format="PNG", optimize=True)
+        temporary.replace(destination)
+        return image_id, destination
 
     def get(self, image_id: str) -> Path | None:
         if not _IMAGE_ID.fullmatch(image_id):

@@ -1,41 +1,26 @@
 # Numi-Vision architecture
 
-## Purpose
+Numi-Vision is a Python/PyTorch text-to-image generator. Its purpose is to create photorealistic PNG images from user prompts.
 
-Numi-Vision is the image model in the Numination model family. It is a Rust application, not a proxy to a hosted inference API.
+## Inference stack
 
-The first neural task is image-to-text-label similarity using a local SigLIP checkpoint. It accepts a caller-provided list of candidate labels, embeds the image and each text candidate, and returns independent sigmoid scores sorted by relevance. Those scores are ranking signals, not calibrated probabilities.
+1. FastAPI receives and validates a generation request.
+2. Prompt construction steers the requested scene toward photographic rendering without replacing the user's subject.
+3. PyTorch loads the local FLUX.2 [klein] 4B Base checkpoint through Diffusers.
+4. The diffusion transformer generates an image on a CUDA GPU. Model CPU offload can move inactive components to host RAM.
+5. Pillow stores the generated RGB result as a PNG.
+6. The API returns the generated image ID, URL, dimensions and seed.
 
-## Runtime layers
+## Foundation checkpoint and ownership
 
-- `vision/image.rs`: bounded local image decoding and pixel statistics.
-- `model/inference.rs`: stable backend contract shared by the API.
-- `model/candle_siglip.rs`: local Safetensors loading, tokenizer, image preprocessing, and SigLIP forward pass.
-- `api.rs`: Axum routes and request validation.
-- `main.rs`: environment configuration and optional local checkpoint loading.
+The foundation checkpoint is published by Black Forest Labs at https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B under Apache 2.0. Numi-Vision's Python runtime and service code are the Numination integration layer. The checkpoint weights are fetched and cached at runtime; they are not copied into this repository.
 
-## Current capabilities
+A future Numi-Vision LoRA is a separate trained artifact. It must have a documented dataset, provenance and license, training configuration, validation images and a distinct model revision. Until that work is completed, do not claim custom Numi-trained weights.
 
-- PNG, JPEG, and WebP input.
-- Image size and pixel-budget validation.
-- Average RGB and brightness/contrast measurements without neural weights.
-- SigLIP text-image similarity when a compatible local checkpoint is installed.
-- CPU inference in the first backend.
+## Backend boundary
 
-## Not implemented yet
+The Numination application never holds the Vision service key and never calls the GPU host directly. The Numination backend checks authentication/credits, selects a healthy GPU region, calls the private generation endpoint, fetches the PNG and stores it in application object storage. It then returns an app-facing URL to the client.
 
-- OCR and document layout extraction.
-- Open-vocabulary object detection and bounding boxes.
-- Image captioning and free-form visual question answering.
-- Video frame sampling, temporal reasoning, and audio-video alignment.
-- Segmentation, depth estimation, and region-level grounding.
-- GPU device selection and quantized checkpoints.
+## Capacity
 
-Do not label pixel measurements as object recognition. Do not report neural inference as available unless the checkpoint has loaded successfully.
-
-## Local-only policy
-
-- No `reqwest`, HTTP model providers, hosted inference, or automatic model downloads.
-- All weights and tokenizer assets are resolved from a local directory.
-- The API starts without weights for health and pixel-inspection routes; semantic classification returns `503 model_not_loaded`.
-- Image data remains in the running process and is not forwarded to an external service.
+One Python process handles one generation at a time and returns HTTP 429 when the GPU worker is occupied. Scale throughput by deploying additional independent GPU workers and routing requests from the backend. Do not create unbounded parallel inference requests on one GPU.

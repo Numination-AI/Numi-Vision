@@ -1,6 +1,12 @@
-/target
-/data
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
 .env
 .env.*
-/assets/models/*
-!/assets/models/README.md
+*.py[cod]
+/models/checkpoints/
+/models/cache/
+/data/generated/
+/outputs/

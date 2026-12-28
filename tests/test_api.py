@@ -6,59 +6,60 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from numi_vision.api import create_app
-from numi_vision.config import Settings
+from numi_vision.settings import Settings
 
 
 class FakeGenerator:
+    loaded = False
+
     def __init__(self) -> None:
-        self.loaded = False
         self.calls: list[dict[str, object]] = []
 
     def generate(self, **kwargs: object) -> Image.Image:
         self.loaded = True
         self.calls.append(kwargs)
-        return Image.new("RGB", (int(kwargs["width"]), int(kwargs["height"])), (20, 40, 80))
+        return Image.new("RGB", (int(kwargs["width"]), int(kwargs["height"])), (90, 120, 160))
 
 
-def make_client(tmp_path: Path, api_key: str | None = "test-secret") -> tuple[TestClient, FakeGenerator]:
+def build_client(tmp_path: Path) -> tuple[TestClient, FakeGenerator]:
     settings = Settings(
         host="127.0.0.1",
-        port=9780,
-        model_id="test-model",
         output_dir=tmp_path / "generated",
-        api_key=api_key,
+        api_key="test-secret",
+        model_id="test-foundation",
     )
     generator = FakeGenerator()
-    return TestClient(create_app(settings=settings, generator=generator)), generator
+    app = create_app(settings=settings, generator=generator)
+    return TestClient(app), generator
 
 
-def test_health_does_not_load_weights(tmp_path: Path) -> None:
-    client, generator = make_client(tmp_path)
+def test_health_does_not_load_model(tmp_path: Path) -> None:
+    client, generator = build_client(tmp_path)
     response = client.get("/health")
-
     assert response.status_code == 200
     assert response.json()["model_loaded"] is False
     assert generator.calls == []
 
 
-def test_generation_saves_image_and_returns_fetchable_url(tmp_path: Path) -> None:
-    client, generator = make_client(tmp_path)
+def test_generation_returns_stored_png(tmp_path: Path) -> None:
+    client, generator = build_client(tmp_path)
     response = client.post(
         "/v1/images/generations",
         headers={"Authorization": "Bearer test-secret"},
-        json={"prompt": "A quiet coastal landscape at sunrise", "seed": 123},
+        json={"prompt": "A real photograph of a mountain lake", "seed": 73},
     )
 
     assert response.status_code == 200
     payload = response.json()
-    image_data = payload["data"][0]
-    assert payload["model"] == "test-model"
-    assert image_data["seed"] == 123
-    assert image_data["url"].endswith(f"/v1/images/{image_data['id']}")
+    item = payload["data"][0]
+    assert payload["model"] == "numi-vision"
+    assert item["seed"] == 73
+    assert item["width"] == 1024
     assert len(generator.calls) == 1
+    assert "Photorealistic photograph" in generator.calls[0]["prompt"]
 
     image_response = client.get(
-        f"/v1/images/{image_data['id']}",
+        f"/v1/images/{item['id']}",
         headers={"Authorization": "Bearer test-secret"},
     )
     assert image_response.status_code == 200
@@ -66,20 +67,17 @@ def test_generation_saves_image_and_returns_fetchable_url(tmp_path: Path) -> Non
     assert image_response.content.startswith(b"\x89PNG\r\n\x1a\n")
 
 
-def test_generation_requires_bearer_token(tmp_path: Path) -> None:
-    client, _ = make_client(tmp_path)
-    response = client.post(
-        "/v1/images/generations",
-        json={"prompt": "A mountain lake"},
-    )
+def test_generation_rejects_missing_secret(tmp_path: Path) -> None:
+    client, _ = build_client(tmp_path)
+    response = client.post("/v1/images/generations", json={"prompt": "A photograph of clouds"})
     assert response.status_code == 401
 
 
-def test_invalid_resolution_is_rejected(tmp_path: Path) -> None:
-    client, _ = make_client(tmp_path)
+def test_bad_dimensions_are_rejected(tmp_path: Path) -> None:
+    client, _ = build_client(tmp_path)
     response = client.post(
         "/v1/images/generations",
         headers={"Authorization": "Bearer test-secret"},
-        json={"prompt": "A mountain lake", "width": 513},
+        json={"prompt": "A photograph of a forest", "width": 513},
     )
     assert response.status_code == 422
