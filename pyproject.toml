@@ -16,8 +16,6 @@ dependencies = [
 
 [project.optional-dependencies]
 gpu = [
-  "torch>=2.6",
-  "torchvision>=0.21",
   "transformers>=4.48",
   "accelerate>=1.2",
   "safetensors>=0.5",
