@@ -4,15 +4,15 @@ Este repositorio entrena un **adaptador LoRA** para personalizar FLUX.2 Klein Ba
 
 ## Diseño
 
-- Base: \`black-forest-labs/FLUX.2-klein-base-4B\` (Apache 2.0).
+- Base: `black-forest-labs/FLUX.2-klein-base-4B` (Apache 2.0).
 - Método: DreamBooth/LoRA oficial de Hugging Face Diffusers para FLUX.2 Klein.
 - Entrenables: matrices LoRA; el modelo base permanece congelado.
 - Framework: PyTorch + CUDA, Accelerate, Diffusers y PEFT.
-- Dataset: Hugging Face ImageFolder con columnas \`image\` y \`text\`.
-- Artefacto: \`pytorch_lora_weights.safetensors\`, configuración, manifiesto y muestras.
-- Trigger: \`NUMIPHOTOREAL\`.
+- Dataset: Hugging Face ImageFolder con columnas `image` y `text`.
+- Artefacto: `pytorch_lora_weights.safetensors`, configuración, manifiesto y muestras.
+- Trigger: `NUMIPHOTOREAL`.
 
-Se descarga el script oficial \`train_dreambooth_lora_flux2_klein.py\` en tiempo de ejecución para evitar mantener una copia obsoleta.
+Se descarga el script oficial `train_dreambooth_lora_flux2_klein.py` en tiempo de ejecución para evitar mantener una copia obsoleta.
 
 ## Datos
 
@@ -22,7 +22,7 @@ Distribución inicial: 25% retratos/documental, 20% naturaleza/fauna/paisajes, 2
 
 Estructura:
 
-\`\`\`text
+```text
 dataset/
   images-source/
     portrait-001.jpg
@@ -30,24 +30,24 @@ dataset/
     city-001.webp
     city-001.txt
   provenance.csv
-\`\`\`
+```
 
 El CSV requiere una fila por imagen:
 
-\`\`\`csv
+```csv
 path,source_url,creator,license,rights_basis
 portrait-001.jpg,self-created,Numination,owned,owned
-\`\`\`
+```
 
-Valores válidos de \`rights_basis\`: \`owned\`, \`licensed\`, \`public-domain\`, \`permission\`. El ejemplo es ilustrativo: no declares una licencia que no tengas. Guarda comprobantes y términos originales.
+Valores válidos de `rights_basis`: `owned`, `licensed`, `public-domain`, `permission`. El ejemplo es ilustrativo: no declares una licencia que no tengas. Guarda comprobantes y términos originales.
 
 ### Captions
 
 Describe contenido visible: sujeto, acción, entorno, encuadre, punto de vista y luz. El trigger se añade automáticamente.
 
-Correcto: \`A woman reading beside a large window, medium portrait, three-quarter view, bookshelf in the background.\`
+Correcto: `A woman reading beside a large window, medium portrait, three-quarter view, bookshelf in the background.`
 
-Incorrecto: \`An ultra-perfect masterpiece, best quality, 8K, stunning, award-winning.\`
+Incorrecto: `An ultra-perfect masterpiece, best quality, 8K, stunning, award-winning.`
 
 Para aprender estética fotográfica, describe principalmente el contenido, no repitas adjetivos de estilo en cada caption. Así el trigger aprende una tendencia visual y las palabras siguen controlando la escena.
 
@@ -57,20 +57,20 @@ Usa Linux o Colab con GPU NVIDIA. Para empezar a 1024 px, apunta a 24 GB de VRAM
 
 Instala primero PyTorch con CUDA compatible con el driver desde https://pytorch.org/get-started/locally/ y después:
 
-\`\`\`bash
+```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e ".[gpu,training,dev]"
 accelerate config default
 hf auth login
-\`\`\`
+```
 
 Comprueba CUDA:
 
-\`\`\`bash
+```bash
 python -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"
-\`\`\`
+```
 
 Asegúrate de haber revisado los términos y tener acceso al checkpoint.
 
@@ -78,33 +78,28 @@ Asegúrate de haber revisado los términos y tener acceso al checkpoint.
 
 El validador comprueba archivos legibles, resolución mínima, captions, duplicados y procedencia. No certifica por sí solo la validez legal de una licencia.
 
-\`\`\`bash
+```bash
 python -m training.prepare_dataset \
   --source ./dataset/images-source \
   --provenance ./dataset/provenance.csv \
   --output ./dataset/numi-vision-ready \
   --trigger-word NUMIPHOTOREAL \
   --min-edge 512
-\`\`\`
+```
 
-Revisa \`manifest.jsonl\`, \`metadata.jsonl\` y \`PROVENANCE.md\`. Luego súbelo como dataset privado:
+Revisa `manifest.jsonl`, `metadata.jsonl` y `PROVENANCE.md`. Luego súbelo como dataset privado:
 
-\`\`\`bash
-python -m training.prepare_dataset \
-  --source ./dataset/images-source \
-  --provenance ./dataset/provenance.csv \
-  --output ./dataset/numi-vision-ready \
-  --trigger-word NUMIPHOTOREAL \
-  --min-edge 512 \
-  --push-to-hub \
+```bash
+python -m training.upload_dataset \
+  --dataset-dir ./dataset/numi-vision-ready \
   --repo-id TU_USUARIO/numi-vision-photographic
-\`\`\`
+```
 
 El segundo comando requiere un directorio de salida vacío y sube las imágenes a Hugging Face con visibilidad privada.
 
 ## Entrenar
 
-\`\`\`bash
+```bash
 export DATASET_ID="TU_USUARIO/numi-vision-photographic"
 export MODEL_ID="black-forest-labs/FLUX.2-klein-base-4B"
 export OUTPUT_DIR="./artifacts/numi-vision-photo-lora"
@@ -113,27 +108,27 @@ export RESOLUTION=1024
 export LEARNING_RATE=5e-5
 export RANK=16
 bash training/train_lora.sh
-\`\`\`
+```
 
 Configuración inicial: resolución 1024 px con aspect-ratio buckets; batch por GPU 1; gradient accumulation 4; mixed precision BF16; gradient checkpointing y latents cacheados; LoRA rank/alpha 16/16; learning rate 5e-5 y warmup 100 pasos; checkpoint cada 250 pasos, máximo tres; 1.500 pasos iniciales.
 
 Es un punto de partida, no garantía de calidad ni valor universal. Si aparecen sobreajuste, pérdida de diversidad o artefactos, detén y compara checkpoints anteriores. No selecciones automáticamente el último checkpoint ni uses la loss como única métrica.
 
-Para reanudar conserva el mismo \`OUTPUT_DIR\`; el script usa \`--resume_from_checkpoint=latest\`. No borres \`checkpoint-*\` durante el entrenamiento.
+Para reanudar conserva el mismo `OUTPUT_DIR`; el script usa `--resume_from_checkpoint=latest`. No borres `checkpoint-*` durante el entrenamiento.
 
 ## Evaluación
 
 Usa prompts no incluidos en el entrenamiento y compara base/adaptador con la misma semilla:
 
-\`\`\`bash
+```bash
 python training/evaluate_lora.py \
   --adapter ./artifacts/numi-vision-photo-lora \
   --prompts training/eval_prompts.txt \
   --output ./artifacts/evaluation \
   --steps 50 --width 1024 --height 1024
-\`\`\`
+```
 
-Revisa pares \`*_base.png\` y \`*_numi.png\`. Evalúa fidelidad al prompt, composición, anatomía, geometría, texturas, materiales, iluminación, reflejos, artefactos y diversidad entre escenas. No publiques solo porque la loss baje: guarda el checkpoint que gane la evaluación visual y registra prompts, semillas y configuración.
+Revisa pares `*_base.png` y `*_numi.png`. Evalúa fidelidad al prompt, composición, anatomía, geometría, texturas, materiales, iluminación, reflejos, artefactos y diversidad entre escenas. No publiques solo porque la loss baje: guarda el checkpoint que gane la evaluación visual y registra prompts, semillas y configuración.
 
 ## Publicación y producción
 
@@ -143,7 +138,7 @@ La API carga primero el modelo base y luego el adaptador LoRA aprobado. El backe
 
 ## Colab sin notebook
 
-No se añade ningún \`.ipynb\`. En Colab con GPU, clona el repositorio, instala PyTorch CUDA compatible, ejecuta los comandos de las secciones anteriores en celdas y guarda \`OUTPUT_DIR\` en almacenamiento persistente para no perder checkpoints.
+No se añade ningún `.ipynb`. En Colab con GPU, clona el repositorio, instala PyTorch CUDA compatible, ejecuta los comandos de las secciones anteriores en celdas y guarda `OUTPUT_DIR` en almacenamiento persistente para no perder checkpoints.
 
 ## Referencias
 

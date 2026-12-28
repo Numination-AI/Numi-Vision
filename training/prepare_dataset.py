@@ -75,7 +75,6 @@ def scan_dataset(source_dir: Path, provenance_csv: Path, trigger_word: str, min_
         seen_hashes.add(digest)
         try:
             with Image.open(image_path) as image:
-                image = ImageOps.exif_transpose(image)
                 image.verify()
             with Image.open(image_path) as image:
                 image = ImageOps.exif_transpose(image)

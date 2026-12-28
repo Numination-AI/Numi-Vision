@@ -10,3 +10,7 @@ __pycache__/
 /models/cache/
 /data/generated/
 /outputs/
+
+/dataset/
+/artifacts/
+/training/.cache/

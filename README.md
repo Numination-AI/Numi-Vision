@@ -71,6 +71,7 @@ Send Authorization: Bearer YOUR_SERVER_SECRET to the generation and image routes
 - numi_vision/cli.py — local generation command.
 - tests/ — API, validation and prompt tests.
 - docs/ — architecture and deployment notes.
+- training/ — dataset validation, LoRA training, evaluation and release workflow.
 
 ## Important distinction
 
