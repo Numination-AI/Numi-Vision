@@ -12,6 +12,7 @@ RESOLUTION="$(printenv RESOLUTION || true)"
 LEARNING_RATE="$(printenv LEARNING_RATE || true)"
 RANK="$(printenv RANK || true)"
 MIXED_PRECISION="$(printenv MIXED_PRECISION || true)"
+NUM_PROCESSES="$(printenv NUM_PROCESSES || true)"
 if [[ -z "$MODEL_ID" ]]; then MODEL_ID="black-forest-labs/FLUX.2-klein-base-4B"; fi
 if [[ -z "$OUTPUT_DIR" ]]; then OUTPUT_DIR="$ROOT_DIR/artifacts/numi-vision-photo-lora"; fi
 if [[ -z "$DIFFUSERS_DIR" ]]; then DIFFUSERS_DIR="$HOME/.cache/numi-vision/diffusers"; fi
@@ -22,6 +23,8 @@ if [[ -z "$RESOLUTION" ]]; then RESOLUTION="1024"; fi
 if [[ -z "$LEARNING_RATE" ]]; then LEARNING_RATE="5e-5"; fi
 if [[ -z "$RANK" ]]; then RANK="16"; fi
 if [[ -z "$MIXED_PRECISION" ]]; then MIXED_PRECISION="bf16"; fi
+if [[ -z "$NUM_PROCESSES" ]]; then NUM_PROCESSES="1"; fi
+if ! [[ "$NUM_PROCESSES" =~ ^[1-9][0-9]*$ ]]; then echo "NUM_PROCESSES must be a positive integer" >&2; exit 1; fi
 if [[ "$MIXED_PRECISION" != "bf16" && "$MIXED_PRECISION" != "fp16" ]]; then echo "MIXED_PRECISION must be bf16 or fp16" >&2; exit 1; fi
 if [[ -z "$DATASET_ID" ]]; then
   echo "Set DATASET_ID to the private Hugging Face dataset created by prepare_dataset.py" >&2
@@ -41,7 +44,11 @@ test -f "$TRAINER" || { echo "Official FLUX.2 Klein trainer not found" >&2; exit
 test -f "$REQUIREMENTS" || { echo "Official FLUX requirements not found" >&2; exit 1; }
 python -m pip install -e "$DIFFUSERS_DIR"
 python -m pip install -r "$REQUIREMENTS"
-accelerate launch "$TRAINER" \
+if [[ "$NUM_PROCESSES" -gt 1 ]]; then
+  accelerate launch --multi_gpu --num_processes="$NUM_PROCESSES" "$TRAINER" \
+else
+  accelerate launch --num_processes=1 "$TRAINER" \
+fi \
   --pretrained_model_name_or_path="$MODEL_ID" \
   --dataset_name="$DATASET_ID" \
   --image_column=image \
