@@ -44,11 +44,11 @@ test -f "$TRAINER" || { echo "Official FLUX.2 Klein trainer not found" >&2; exit
 test -f "$REQUIREMENTS" || { echo "Official FLUX requirements not found" >&2; exit 1; }
 python -m pip install -e "$DIFFUSERS_DIR"
 python -m pip install -r "$REQUIREMENTS"
+ACCELERATE_ARGS=(launch --num_processes=1)
 if [[ "$NUM_PROCESSES" -gt 1 ]]; then
-  accelerate launch --multi_gpu --num_processes="$NUM_PROCESSES" "$TRAINER" \
-else
-  accelerate launch --num_processes=1 "$TRAINER" \
-fi \
+  ACCELERATE_ARGS=(launch --multi_gpu --num_processes="$NUM_PROCESSES")
+fi
+accelerate "${ACCELERATE_ARGS[@]}" "$TRAINER" \
   --pretrained_model_name_or_path="$MODEL_ID" \
   --dataset_name="$DATASET_ID" \
   --image_column=image \
