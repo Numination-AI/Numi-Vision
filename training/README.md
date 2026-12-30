@@ -138,7 +138,7 @@ La API carga primero el modelo base y luego el adaptador LoRA aprobado. El backe
 
 ## Google Colab
 
-Guía completa de celdas para copiar y pegar, sin añadir ningún `.ipynb`: [training/COLAB.md](COLAB.md). El script permite seleccionar `MIXED_PRECISION=bf16` o `fp16` según la GPU.
+Guía de celdas para copiar y pegar en Colab, sin añadir ningún `.ipynb`: [training/COLAB.md](COLAB.md). Para Kaggle T4 x2 usa `NUM_PROCESSES=2` y `MIXED_PRECISION=fp16`; las dos GPU no suman su VRAM.
 
 ## Referencias
 
